@@ -4,7 +4,8 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
+    --ink: #2B2350;
   }
 
   * {
@@ -14,56 +15,68 @@
     box-sizing: border-box;
   }
 
-  html, body, #root {
-    height: 100%;
-  }
+  html, body, #root { height: 100%; }
 
   body {
     margin: 0;
-    background: #0A0A0A;
-    color: #ffffff;
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
-                 system-ui, 'Helvetica Neue', Arial, sans-serif;
+    color: var(--ink);
+    font-family: 'Fredoka', ui-rounded, system-ui, sans-serif;
     overscroll-behavior: none;
+    background-color: #FFF1C9;
+    background-image: radial-gradient(rgba(43,35,80,0.09) 2px, transparent 2.5px);
+    background-size: 22px 22px;
   }
 
-  #root {
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
-  }
+  #root { display: flex; flex-direction: column; min-height: 100dvh; }
 
-  input, textarea {
-    outline: none;
-    font-family: inherit;
+  input, textarea { outline: none; font-family: inherit; }
+}
+
+@layer components {
+  /* Cartoon "sticker": thick ink outline + hard offset shadow */
+  .sticker {
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .sticker-sm {
+    border: 2.5px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .sticker-lg {
+    border: 4px solid var(--ink);
+    box-shadow: 7px 7px 0 var(--ink);
+  }
+  /* Press-down feel for chunky buttons */
+  .press { transition: transform .08s ease, box-shadow .08s ease; }
+  .press:not(:disabled):active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+  .title-outline {
+    font-family: 'Lilita One', 'Fredoka', sans-serif;
+    letter-spacing: 0.01em;
+    -webkit-text-stroke: 2px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 3px 3px 0 var(--ink);
   }
 }
 
-/* Focus rings — Apple HIG style */
-@layer utilities {
-  .focus-ring {
-    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-black;
-  }
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50%      { transform: translateY(-12px) rotate(calc(var(--r, 0deg) * -1)); }
 }
+.bob { animation: bob 4s ease-in-out infinite; }
 
-/* Glass surface */
-.glass {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(4deg); }
 }
+.wiggle { animation: wiggle 1.6s ease-in-out infinite; }
 
-/* Separator */
-.separator {
-  height: 1px;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-/* Slot machine reduced motion fallback */
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

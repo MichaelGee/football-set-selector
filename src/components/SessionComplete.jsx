@@ -1,115 +1,73 @@
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Plus, RotateCcw } from 'lucide-react'
-import { SET_COLORS } from '../App'
+import { buildSets } from '../lib/sets'
+import { ChunkyButton, Confetti, SetBadge } from './ui'
 
-const container = {
-  hidden: {},
-  show:   { transition: { staggerChildren: 0.07, delayChildren: 0.15 } },
-}
+const container = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.3 } } }
 const cardItem = {
-  hidden: { opacity: 0, y: 16 },
-  show:   { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } },
+  hidden: { opacity: 0, y: 40, scale: 0.8 },
+  show:   { opacity: 1, y: 0, scale: 1, transition: { type: 'spring', stiffness: 380, damping: 16 } },
 }
 
 export default function SessionComplete({ session, picks, onAddSet, onNewSession }) {
-  const regularSets = Array.from({ length: session.numSets }, (_, i) => ({
-    index: i, displayNum: i + 1, isOverflow: false,
-    cap: session.playersPerSet, label: null,
-    players: picks.filter(p => p.setIndex === i).map(p => p.playerName),
-    color: SET_COLORS[i % SET_COLORS.length],
-  }))
-
-  const overflowSets = (session.overflowSets || []).map((os, j) => ({
-    index: os.setIndex, displayNum: session.numSets + j + 1, isOverflow: true,
-    cap: os.maxPlayers, label: os.label,
-    players: picks.filter(p => p.setIndex === os.setIndex).map(p => p.playerName),
-    color: SET_COLORS[(session.numSets + j) % SET_COLORS.length],
-  }))
-
-  const allSets = [...regularSets, ...overflowSets]
+  const allSets = buildSets(session, picks)
+  const [party] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   return (
     <main className="flex flex-col flex-1 overflow-hidden h-full">
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="px-5 py-5 shrink-0 text-center"
-        style={{
-          borderBottom: '1px solid rgba(255,255,255,0.07)',
-          background: 'radial-gradient(ellipse 80% 100% at 50% 0%, rgba(255,214,10,0.08) 0%, transparent 70%)',
-        }}
-      >
+      {party && <Confetti count={90} />}
+      <div className="px-5 pt-6 pb-4 shrink-0 text-center">
         <motion.div
-          initial={{ scale: 0.5, rotate: -15 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{ type: 'spring', stiffness: 240, damping: 14, delay: 0.05 }}
-          className="text-5xl mb-2"
-        >
-          🏆
-        </motion.div>
-        <h1 className="text-2xl font-bold text-white">All Sets Filled!</h1>
-      </motion.div>
+          initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: 'spring', stiffness: 220, damping: 9 }}
+          className="text-7xl inline-block" style={{ filter: 'drop-shadow(4px 4px 0 #2B2350)' }}
+        >🏆</motion.div>
+        <motion.h1
+          initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 12, delay: 0.15 }}
+          className="title-outline text-5xl text-sunny mt-1"
+        >Sets Ready!</motion.h1>
+        <p className="mt-1 font-semibold opacity-70">Everyone's got a set. Let's goooo! ⚽</p>
+      </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4">
-        <motion.div variants={container} initial="hidden" animate="show" className="flex flex-col gap-3 lg:grid lg:grid-cols-2">
-          {allSets.map(set => (
-            <motion.div
-              key={set.index}
-              variants={cardItem}
-              className="rounded-3xl overflow-hidden"
-              style={{ background: '#1C1C1E', border: '1px solid rgba(255,255,255,0.07)' }}
-            >
-              <div
-                className="flex items-center justify-between px-4 py-3.5"
-                style={{ background: `${set.color.bg}14`, borderBottom: '1px solid rgba(255,255,255,0.05)' }}
-              >
+      <div className="flex-1 overflow-y-auto px-5 py-2">
+        <motion.div variants={container} initial="hidden" animate="show" className="flex flex-col gap-5 lg:grid lg:grid-cols-2">
+          {allSets.map((set, i) => (
+            <motion.div key={set.index} variants={cardItem}
+              className="rounded-4xl sticker overflow-hidden"
+              style={{ background: set.color.soft, rotate: i % 2 ? 1 : -1 }}>
+              <div className="flex items-center justify-between px-4 py-3" style={{ background: set.color.bg, borderBottom: '3px solid #2B2350' }}>
                 <div className="flex items-center gap-3">
-                  <div
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0"
-                    style={{ background: set.color.bg, color: set.color.text }}
-                  >
-                    {set.displayNum}
-                  </div>
-                  <span className="text-base font-semibold text-white">
-                    {set.label ?? `Set ${set.displayNum}`}
-                  </span>
+                  <SetBadge color={{ ...set.color, bg: '#fff' }} num={set.displayNum} size={40} />
+                  <span className="font-display text-xl">{set.label ?? `Set ${set.displayNum}`}</span>
                 </div>
-                <span className="text-sm font-semibold" style={{ color: '#30D158' }}>
-                  {set.players.length}/{set.cap} ✓
+                <span className="px-3 py-1 rounded-full sticker-sm bg-white font-display tabular-nums">
+                  {set.players.length}/{set.cap}
                 </span>
               </div>
               <div className="px-4 py-3 flex flex-wrap gap-2">
                 {set.players.length > 0
-                  ? set.players.map((name, i) => (
-                      <span key={i} className="px-3 py-1.5 rounded-full text-sm font-medium"
-                        style={{ background: `${set.color.bg}18`, color: set.color.bg }}>
-                        {name}
-                      </span>
+                  ? set.players.map((name, j) => (
+                      <span key={j} className="px-3 py-1 rounded-full sticker-sm bg-white font-semibold"
+                        style={{ rotate: `${j % 2 ? 2 : -2}deg` }}>{name}</span>
                     ))
-                  : <span className="text-sm italic" style={{ color: '#8E8E93' }}>Empty</span>
-                }
+                  : <span className="font-semibold opacity-50">Nobody yet 🦗</span>}
               </div>
             </motion.div>
           ))}
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: allSets.length * 0.07 + 0.2 }}
-          className="flex flex-col gap-3 mt-4 pb-6"
-        >
-          <motion.button type="button" onClick={onAddSet} whileTap={{ scale: 0.97 }}
-            className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 text-base font-semibold"
-            style={{ background: 'rgba(255,255,255,0.05)', border: '1.5px dashed rgba(255,255,255,0.18)', color: '#8E8E93' }}>
-            <Plus size={18} /> Add Late Arrivals Set
+        <div className="flex flex-col gap-4 mt-6 pb-8">
+          <motion.button type="button" onClick={onAddSet} whileTap={{ scale: 0.96 }}
+            className="w-full py-4 rounded-4xl flex items-center justify-center gap-2 font-display text-lg bg-white/60"
+            style={{ border: '3px dashed #2B2350' }}>
+            <Plus size={20} strokeWidth={3} /> Late arrivals? Add a set
           </motion.button>
-          <motion.button type="button" onClick={onNewSession} whileTap={{ scale: 0.97 }}
-            className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 text-base font-semibold"
-            style={{ background: 'rgba(255,255,255,0.05)', color: '#8E8E93' }}>
-            <RotateCcw size={16} /> New Session
-          </motion.button>
-        </motion.div>
+          <ChunkyButton onClick={onNewSession} color="#FF6FB5" className="w-full py-4 text-xl flex items-center justify-center gap-2">
+            <RotateCcw size={20} strokeWidth={3} /> Play Again!
+          </ChunkyButton>
+        </div>
       </div>
     </main>
   )

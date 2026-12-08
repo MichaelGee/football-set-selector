@@ -1,162 +1,88 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
+import { ChunkyButton, Stepper } from './ui'
 
-
-function StepperPill({ value, onChange, min, max, label }) {
-  const decDisabled = value <= min
-  const incDisabled = value >= max
-  return (
-    <div
-      className="flex items-center gap-0 rounded-2xl overflow-hidden"
-      style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)' }}
-    >
-      <motion.button
-        type="button"
-        aria-label={`Decrease ${label}`}
-        onTap={() => !decDisabled && onChange(Math.max(min, value - 1))}
-        whileTap={{ scale: 0.88 }}
-        disabled={decDisabled}
-        className="w-11 h-11 flex items-center justify-center text-2xl font-light text-white disabled:opacity-25 select-none"
-      >
-        −
-      </motion.button>
-      <span className="w-10 text-center text-lg font-bold text-white tabular-nums select-none">
-        {value}
-      </span>
-      <motion.button
-        type="button"
-        aria-label={`Increase ${label}`}
-        onTap={() => !incDisabled && onChange(Math.min(max, value + 1))}
-        whileTap={{ scale: 0.88 }}
-        disabled={incDisabled}
-        className="w-11 h-11 flex items-center justify-center text-2xl font-light text-white disabled:opacity-25 select-none"
-      >
-        +
-      </motion.button>
-    </div>
-  )
-}
-
-const container = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } },
-}
+const container = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.2 } } }
 const item = {
-  hidden: { opacity: 0, y: 12 },
-  show:   { opacity: 1, y: 0, transition: { ease: [0.25, 0.1, 0.25, 1], duration: 0.35 } },
+  hidden: { opacity: 0, y: 30, rotate: -3 },
+  show:   { opacity: 1, y: 0, rotate: 0, transition: { type: 'spring', stiffness: 380, damping: 18 } },
 }
 
 export default function SetupScreen({ onCreate }) {
   const [numSets, setNumSets] = useState(4)
   const [playersPerSet, setPlayersPerSet] = useState(7)
-
   const total = numSets * playersPerSet
-  const valid = numSets >= 2 && playersPerSet >= 2
 
   function handleSubmit(e) {
     e.preventDefault()
-    if (!valid) return
     onCreate({ numSets, playersPerSet })
   }
 
   return (
     <main className="flex flex-col flex-1 overflow-y-auto">
       {/* Hero */}
-      <div
-        className="flex flex-col items-center justify-center pt-16 pb-8 px-6"
-        style={{
-          background: 'radial-gradient(ellipse 70% 50% at 50% 0%, rgba(48,209,88,0.14) 0%, transparent 80%)',
-        }}
-      >
+      <div className="flex flex-col items-center pt-12 pb-6 px-6">
         <motion.div
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.05 }}
-          className="text-6xl mb-5"
-          style={{ filter: 'drop-shadow(0 0 20px rgba(48,209,88,0.5))' }}
-        >
-          ⚽
-        </motion.div>
+          initial={{ scale: 0, rotate: -180 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: 'spring', stiffness: 200, damping: 12 }}
+          whileTap={{ scale: 1.3, rotate: 360 }}
+          className="text-7xl mb-3 cursor-pointer select-none"
+          style={{ filter: 'drop-shadow(4px 4px 0 #2B2350)' }}
+        >⚽</motion.div>
         <motion.h1
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15, duration: 0.4 }}
-          className="text-3xl font-bold text-white tracking-tight text-center"
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.15, type: 'spring', stiffness: 300, damping: 14 }}
+          className="title-outline text-5xl text-center leading-[0.95] text-sunny"
         >
-          Football Set Selector
+          Set<br /><span className="text-bubble">Picker!</span>
         </motion.h1>
         <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.25 }}
-          className="text-sm mt-1.5 text-center"
-          style={{ color: '#8E8E93' }}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }}
+          className="mt-4 px-4 py-1.5 rounded-full sticker-sm bg-white text-base font-semibold -rotate-2"
         >
-          Create a session. Everyone picks their set.
+          Spin the wheel, find your set 🎉
         </motion.p>
       </div>
 
-      {/* Form card */}
       <motion.form
         onSubmit={handleSubmit}
-        variants={container}
-        initial="hidden"
-        animate="show"
-        className="flex flex-col flex-1 px-4 pb-8 gap-3 max-w-sm mx-auto w-full"
+        variants={container} initial="hidden" animate="show"
+        className="flex flex-col flex-1 px-5 pb-8 gap-4 max-w-sm mx-auto w-full"
       >
-        {/* Sets + Players */}
-        <motion.div variants={item} className="rounded-3xl overflow-hidden" style={{ background: '#1C1C1E' }}>
-          {/* Number of sets */}
-          <div className="flex items-center justify-between px-5 py-4">
-            <div>
-              <p className="text-base font-medium text-white">Number of Sets</p>
-              <p className="text-xs mt-0.5" style={{ color: '#8E8E93' }}>How many teams?</p>
-            </div>
-            <StepperPill value={numSets} onChange={setNumSets} min={2} max={20} label="sets" />
+        <motion.div variants={item} className="rounded-4xl sticker bg-paper p-5 flex items-center justify-between rotate-[-1deg]">
+          <div>
+            <p className="font-display text-xl">How many sets?</p>
+            <p className="text-sm font-medium opacity-60">Number of sets</p>
           </div>
-
-          <div className="separator mx-5" />
-
-          {/* Players per set */}
-          <div className="flex items-center justify-between px-5 py-4">
-            <div>
-              <p className="text-base font-medium text-white">Players per Set</p>
-              <p className="text-xs mt-0.5" style={{ color: '#8E8E93' }}>Slots per team</p>
-            </div>
-            <StepperPill value={playersPerSet} onChange={setPlayersPerSet} min={2} max={30} label="players" />
-          </div>
-
-          <div className="separator mx-5" />
-
-          {/* Total */}
-          <div className="flex items-center justify-between px-5 py-4">
-            <p className="text-base font-medium" style={{ color: '#8E8E93' }}>Total players</p>
-            <motion.span
-              key={total}
-              initial={{ scale: 1.25, color: '#30D158' }}
-              animate={{ scale: 1, color: '#ffffff' }}
-              transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-              className="text-xl font-bold tabular-nums"
-            >
-              {total}
-            </motion.span>
-          </div>
+          <Stepper value={numSets} onChange={setNumSets} min={2} max={20} label="sets" color="#4FC3F7" />
         </motion.div>
 
-        {/* Spacer */}
+        <motion.div variants={item} className="rounded-4xl sticker bg-paper p-5 flex items-center justify-between rotate-[1deg]">
+          <div>
+            <p className="font-display text-xl">Players each?</p>
+            <p className="text-sm font-medium opacity-60">Spots per set</p>
+          </div>
+          <Stepper value={playersPerSet} onChange={setPlayersPerSet} min={2} max={30} label="players" color="#FF6FB5" />
+        </motion.div>
+
+        <motion.div variants={item} className="rounded-4xl sticker p-4 flex items-center justify-between" style={{ background: '#FFD23F' }}>
+          <p className="font-display text-xl">Total players 👟</p>
+          <motion.span
+            key={total}
+            initial={{ scale: 1.8, rotate: 20 }} animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 12 }}
+            className="font-display text-4xl tabular-nums"
+          >{total}</motion.span>
+        </motion.div>
+
         <div className="flex-1" />
 
-        {/* CTA */}
         <motion.div variants={item}>
-          <motion.button
-            type="submit"
-            disabled={!valid}
-            whileTap={{ scale: 0.97 }}
-            className="w-full py-4 rounded-2xl text-base font-bold disabled:opacity-30 transition-opacity"
-            style={{ background: '#30D158', color: '#000000' }}
-          >
-            Create Session
-          </motion.button>
+          <ChunkyButton type="submit" className="w-full py-5 text-2xl">
+            Let's Play! 🚀
+          </ChunkyButton>
         </motion.div>
       </motion.form>
     </main>
