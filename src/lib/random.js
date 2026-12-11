@@ -35,11 +35,21 @@ export function shuffle(arr) {
  * (instead of a few sets filling early and the last players being forced).
  */
 export function drawSet(numSets, playersPerSet, picks) {
-  const tickets = []
+  let tickets = []
   for (let i = 0; i < numSets; i++) {
     const taken = picks.filter(p => p.setIndex === i).length
     for (let k = taken; k < playersPerSet; k++) tickets.push(i)
   }
   if (!tickets.length) return null
+
+  // No back-to-back: with more than 2 sets, the next player never lands in the
+  // same set as the previous player. Only falls back to it if it's the only
+  // set with space left. (Late-arrival sets are ignored — they're manual.)
+  if (numSets > 2) {
+    const lastSet = picks.findLast(p => p.setIndex < numSets)?.setIndex
+    const others = tickets.filter(t => t !== lastSet)
+    if (others.length) tickets = others
+  }
+
   return tickets[randomInt(tickets.length)]
 }
